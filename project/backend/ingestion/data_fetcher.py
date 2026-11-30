@@ -1,8 +1,12 @@
+import time
 import requests
 from datetime import datetime, date
 import pandas as pd
 import trafilatura
 import yfinance as yf
+from yfinance.exceptions import YFRateLimitError
+
+from project.backend.ingestion.request_policy import RequestPolicy
 
 from langdetect import detect, DetectorFactory
 
@@ -13,6 +17,38 @@ DetectorFactory.seed = 42
 class DataFetcher:
     def __init__(self, session: requests.Session):
         self.session = session
+        self.request_policy = RequestPolicy(session)
+        self.yahoo_last_request = None
+        self.yahoo_blocked_until = 0.0
+
+    def _yahoo_request(self, operation):
+        """Pace yfinance calls and defer further requests after a reported limit."""
+        now = time.monotonic()
+        if now < self.yahoo_blocked_until:
+            raise YFRateLimitError()
+
+        if self.yahoo_last_request is not None:
+            wait = self.yahoo_last_request + 2.0 - now
+            if wait > 0:
+                time.sleep(wait)
+
+        try:
+            return operation()
+        except Exception as error:
+            response = getattr(error, "response", None)
+            retry_after = response.headers.get("Retry-After") if response is not None else None
+            limited = isinstance(error, YFRateLimitError) or (
+                response is not None and (response.status_code in {429, 503} or retry_after is not None)
+            )
+            if not limited:
+                raise
+
+            delay = max(RequestPolicy.retry_delay(retry_after, default=900.0), 2.0)
+            self.yahoo_blocked_until = time.monotonic() + delay
+            print(f"Yahoo Finance rate limit: deferring requests for {delay:.0f} seconds.")
+            raise YFRateLimitError() from error
+        finally:
+            self.yahoo_last_request = time.monotonic()
 
     def get_article_body(self, url: str) -> str | None:
         """
@@ -27,8 +63,9 @@ class DataFetcher:
         """
 
         try:
-            response = self.session.get(url, headers={"Accept": "text/html"}, timeout=20)
-            response.raise_for_status()
+            response = self.request_policy.get_article(url)
+            if response is None:
+                return None
 
             body = trafilatura.extract(
                 response.text,
@@ -66,16 +103,16 @@ class DataFetcher:
 
         try:
             data = yf.Ticker(ticker)
-            currency = data.get_fast_info()["currency"]
+            currency = self._yahoo_request(lambda: data.get_fast_info()["currency"])
 
             # Yahoo Finance uses an exclusive end date
             end_exclusive = (pd.Timestamp(end_date) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
 
-            table = data.history(
+            table = self._yahoo_request(lambda: data.history(
                 start=start_date,
                 end=end_exclusive,
                 auto_adjust=False
-            )
+            ))
 
             if table.empty:
                 return {}
@@ -142,7 +179,7 @@ class DataFetcher:
 
                 for tab in tabs:
                     try:
-                        top_k_news = data.get_news(count=count, tab=tab)
+                        top_k_news = self._yahoo_request(lambda: data.get_news(count=count, tab=tab))
                         successful_requests += 1
 
                         for article in top_k_news:
@@ -190,6 +227,9 @@ class DataFetcher:
 
                             seen_urls.add(url)
 
+                    except YFRateLimitError:
+                        # Stop all remaining feeds rather than retrying a limited service.
+                        return None
                     except Exception as e:
                         print(f"Error fetching news for {ticker} ({region}, {tab}): {e}")
 

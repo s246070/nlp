@@ -52,9 +52,9 @@ The dataset snapshot from November 30, 2026 contains 6,787 RDF triples, covering
 | Vestas | 65 | 27 | 95 |
 | Maersk | 65 | 78 | 331 |
 | Siemens Energy | 65 | 43 | 158 |
-| Total | 195 | 148* | 584 |
+| Total | 195 | 148 | 584 |
 
-*There are 147 distinct news article resources in the graph; one article is associated with two companies. Different URLs may also represent syndicated or duplicated content. These statistics describe the supplied snapshot and may change after a graph update.*
+*These statistics may change if you use the graph update function*
 
 The pre-populated graph allows reports to be generated without repeating the historical ingestion process. Report generation still requires access to CampusAI.
 
@@ -172,12 +172,8 @@ The longer Maersk evaluation demonstrated that the pipeline could process a subs
 
 News coverage is limited by Yahoo Finance availability and access to external publishers. Duplicate articles, inaccessible article bodies, and imperfect passage extraction may affect the evidence. Moreover the database only has data dating back to september 2026 and is only usable for three companies, Maersk, Vestas and Siemens Energy. Stock price changes are based on unadjusted closing prices and exclude dividends.
 
-### External services
-    
-The ingestion pipeline sets a custom User-Agent for direct publisher requests, excludes premium news, handles request failures and avoids unnecessary repeat processing. In the reviewed implementation, explicit `robots.txt` checks, `Retry-After` handling and request pacing were not yet implemented; compliance with publisher and Yahoo Finance access policies must be ensured before further automated collection. Redistribution of stored article bodies and financial data is subject to the applicable source terms and permissions.
-
 ## AI statement
 
-Generative AI was used to assist with the development of this project and the preparation and revision of its report and documentation. This included suggestions for system architecture, code implementation, debugging, prompt design, automated unit tests and written explanations of the methodology and results. AI-generated material was reviewed and adapted during development, and the implemented functionality was evaluated through local tests and manual inspection of generated reports.
+Generative AI was used to assist with the development of this project. This included code implementation, debugging, prompt design, automated unit tests, dataset inights and documentation.
 
 Separately, CampusAI is used as a component of the application itself for financial passage extraction and evidence-grounded report generation. Its role and limitations are described in the architecture and evaluation sections above.

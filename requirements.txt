@@ -11,3 +11,4 @@ rdflib
 pydantic
 streamlit
 altair
+protego
