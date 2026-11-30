@@ -72,7 +72,7 @@ project/
 | GET | `/api/v1/reports/{ticker}` | Generate a report using `start_date` and `end_date` (YYYY-MM-DD). |
 | POST | `/api/v1/update` | Update prices and news for all supported companies. Use `backfill=true` to process saved historical news metadata instead of fetching live news. |
 
-## Unit tests
+### Unit tests
 
 The project includes a pytest suite covering RDF graph construction, SPARQL queries, passage extraction, financial statistics, data retrieval and graph synchronization.
 
@@ -89,6 +89,15 @@ Run the unit tests from the repository root:
 ```bash
 python -m pytest project/tests/unit/ -v
 ```
+
+### Knowledge Graph Representation
+
+The knowledge graph combines historical stock price
+observations with financially relevant passages from
+news articles using a custom stock vocabulary,
+Schema.org and the Web Annotation vocabulary.
+
+![Knowledge graph representation](project/docs/knowledge_graph.png)
 
 ## Limitations
 
