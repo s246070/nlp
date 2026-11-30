@@ -1,0 +1,63 @@
+services:
+  backend:
+    build: .
+
+    command:
+      - python
+      - -m
+      - uvicorn
+      - project.backend.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - "1"
+
+    env_file:
+      - .env
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ./project/data:/app/project/data
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    restart: unless-stopped
+
+  frontend:
+    build: .
+
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - project/frontend/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+
+    environment:
+      STOCK_API_URL: http://backend:8000
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    restart: unless-stopped

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-dotenv
+openai
+requests
+pandas
+yfinance
+trafilatura
+langdetect
+rdflib
+pydantic
+streamlit
+altair

@@ -1,5 +1,42 @@
-# Ignore everything outside project except this file
+# Ignore everything in the repository root by default
 /*
+
+# Include project source code and deployment files
 !/project/
 !/.gitignore
+!/.dockerignore
+!/.env.example
+!/Dockerfile
+!/docker-compose.yml
+!/requirements.txt
+!/README.md
+
+# Ignore credentials
+.env
+.env.*
+!/.env.example
+
+# Ignore virtual environments
+.venv/
+venv/
+
+# Ignore Python-generated files
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Ignore development files
+.vscode/
+.idea/
+
+# Ignore tests
 /project/tests/
+
+# Ignore archived and experimental data
+/project/data/archive/
+/project/data/experiments/
+/project/data/backups/
+
+# Ignore temporary persistence files
+*.tmp
