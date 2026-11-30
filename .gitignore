@@ -9,7 +9,7 @@
 !/Dockerfile
 !/docker-compose.yml
 !/requirements.txt
-!/README.md
+!/README
 
 # Ignore credentials
 .env
