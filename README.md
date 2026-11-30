@@ -149,7 +149,7 @@ Run the unit tests from the repository root:
 python -m pytest project/tests/unit/ -v
 ```
 
-**Result:** All 43 tests passed in 4.30 seconds using Python 3.12.3 and pytest 9.2.0, with one non-fatal RDFLib/pytest namespace warning. The tests validate the implemented software behavior, not the factual accuracy of live LLM responses.
+**Result:** All 54 tests passed in 3.05 seconds using Python 3.12.3 and pytest 9.2.0, with one non-fatal RDFLib/pytest namespace warning. The tests validate the implemented software behavior, not the factual accuracy of live LLM responses.
 
 ### Qualitative evaluation
 
