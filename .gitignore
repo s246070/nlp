@@ -8,7 +8,7 @@
 !/.env.example
 !/Dockerfile
 !/docker-compose.yml
-!/requirements.txt
+!/requirements*
 !/README
 
 # Ignore credentials
@@ -30,8 +30,10 @@ __pycache__/
 .vscode/
 .idea/
 
-# Ignore tests
-/project/tests/
+# ignore test files except for the unit tests
+/project/tests/*
+!/project/tests/__init__.py
+!/project/tests/unit/
 
 # Ignore archived and experimental data
 /project/data/archive/
