@@ -174,6 +174,6 @@ News coverage is limited by Yahoo Finance availability and access to external pu
 
 ## AI statement
 
-Generative AI was used to assist with the development of this project. This included code implementation, debugging, prompt design, automated unit tests, dataset inights and documentation. 
+Generative AI was used to assist with the development of this project. This included code implementation, debugging, prompt design, automated unit tests, dataset inights and documentation.
 
 Separately, CampusAI is used as a component of the application itself for financial passage extraction and evidence-grounded report generation. Its role and limitations are described in the architecture and evaluation sections above.
